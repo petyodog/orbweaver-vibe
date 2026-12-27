@@ -22,7 +22,7 @@ char *strcpy(char *d, const char *s); size_t strlen(const char *s);
 
 static mass_t MV[NVOICE], MM;                              /* the voices, and the shared looper / vault / output */
 static volatile int32_t ui_voice;                         /* the voice the screen follows: the last one struck */
-#define M MV[ui_voice]
+#define M MV[ui_voice < voices ? ui_voice : 0]      /* a voice switched off is not followed */
 /* ---------------------------------------------------------------- names and tables (as on the FM-1) */
 #define NR 7
 static const float RATIO[NR] = {0.5f, 1.0f, 1.4983f, 2.0f, 2.7581f, 3.0f, 5.4127f};
@@ -797,7 +797,7 @@ static void values(void)                                  /* the four columns ab
     uint32_t pc = PGC[page];
     for (k = 0; k < 4; k++) if (kt[k] && now - kt[k] < (uint64_t)(sr * T_HOT) && kt[k] > best) { best = kt[k]; act = k; }
     for (k = 0; k < 4; k++) {
-        int x = 10 + 115 * k, hot = k == act, dim = act >= 0 && !hot, warm = act < 0 && kt[k] && now - kt[k] < (uint64_t)(sr * T_WARM);
+        int x = 10 + 115 * k, hot = kt[k] && now - kt[k] < (uint64_t)(sr * T_HOT), dim = act >= 0 && !hot, warm = act < 0 && kt[k] && now - kt[k] < (uint64_t)(sr * T_WARM);
         uint32_t cl = hot ? 0xFFD27A : dim ? 0x9A5A1E : warm ? 0xFFA040 : C_AM;          /* label */
         uint32_t ca = hot ? 0xFFD27A : dim ? 0xB04A00 : pc;                              /* dial */
         uint32_t cv = hot ? 0xFFFFFF : dim ? 0xA88A62 : warm ? 0xFFF0D2 : C_CR;          /* value */
@@ -968,7 +968,7 @@ static void view_filter(void)                             /* the response now: t
     if (!fpar[F_BP]) { cl = 1.0f - mm; cb = 0.0f; ch = mm; } else if (mm < 0.5f) { cl = 1.0f - 2.0f * mm; cb = 2.0f * mm; ch = 0.0f; } else { cl = 0.0f; cb = 2.0f - 2.0f * mm; ch = 2.0f * mm - 1.0f; }
     n0 = 1.0f / vd_sqrt(cl * cl + cb * cb + ch * ch + 1e-9f); cl *= n0; cb *= n0 * 0.9f; ch *= n0;
     if (k < 0.01f) k = 0.9f;
-    if (fc < 20.0f) fc = 1000.0f;
+    if (fc < 1.0f) fc = 1000.0f;                          /* not yet run: a middle; a closed filter shows 20 Hz */
     for (x = 0; x < 3; x++) { int gx = 10 + (int)(lg2((float)G[x] / 20.0f) * 460.0f / 9.644f); vg_rect(gx, VY + 2, 1, 112, C_DK); txt(GL[x], gx, VY + 114, VG_SMALL, C_DM, VG_CENTER); }
     vg_rect(10, VY + 40, 460, 1, C_DK);
     for (x = 0; x < 460; x++) {
@@ -1303,7 +1303,7 @@ void vibe_on_stage(uint16_t *fb, int w, int h)
     vg_rect(560, 124, 220, 2, PGC[page]); stext(PGN[page], 560, 132, FT_SPAGE, PGC[page], VG_LEFT);
     if (voices > 1) { strcpy(t, "VOICES "); vg_itoa(voices, t + 7); stext(t, 780, 140, FT_LABEL, 0xFF9628, VG_RIGHT); }
     for (k = 0; k < 4; k++) {
-        int y = 180 + k * 58, hot = k == act, dim = act >= 0 && !hot, warm = act < 0 && kt[k] && now - kt[k] < (uint64_t)(sr * T_WARM);
+        int y = 180 + k * 58, hot = kt[k] && now - kt[k] < (uint64_t)(sr * T_HOT), dim = act >= 0 && !hot, warm = act < 0 && kt[k] && now - kt[k] < (uint64_t)(sr * T_WARM);
         uint32_t cl = hot ? 0xFFD27A : dim ? 0x9A5A1E : warm ? 0xFFA040 : 0xFF9628, cv = hot ? 0xFFFFFF : dim ? 0xA88A62 : warm ? 0xFFF0D2 : 0xFFDEAA;
         uint32_t cb = hot ? 0xFFD27A : dim ? 0xB04A00 : PGC[page], ct = hot ? 0x4A2206 : dim ? 0x1A0A00 : 0x2A1200;
         float f = 0.0f; char val[24], lab[32]; knob_t kn = knob(k);
