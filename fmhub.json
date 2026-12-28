@@ -1,0 +1,10 @@
+{
+  "what": "Massive drone synthesis: two sound engines you morph between, over an unfiltered sub foundation, through an SEM-style filter, a 60-second looper and a vault of space. Up to four voices, a sequencer on the pads, a live picture on every page, audio in, CV to the morph.",
+  "author": "Odd Assembly",
+  "kinds": ["synth"],
+  "video": "https://raw.githubusercontent.com/petyodog/orbweaver-vibe/main/docs/trailer.mp4",
+  "play": "https://play.thefirmwarehub.com/?fw=orbweaver-vibe",
+  "cheat": "https://github.com/petyodog/orbweaver-vibe/blob/main/docs/ORBWEAVER_Quick_Start.pdf",
+  "color": "#FF8C1A",
+  "sounds": "none – all synthesised"
+}

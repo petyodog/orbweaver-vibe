@@ -8,7 +8,7 @@ through all of it.
 
 ![ORBWEAVER on the VIBE FM display](docs/screens/01-play.png)
 
-**[Watch the trailer (2 min 18 s)](docs/demo.mp4)** – huge drones and morphs, the SEM filter closing, the looper, sequences that change their voice, and the full list of particulars.
+**[Watch the trailer (57 s)](docs/trailer.mp4)** – one piece of music played on ORBWEAVER: huge morphing drones, the SEM filter, sequences, the vault and the looper. The longer cut (2 min 18 s) is [here](docs/demo.mp4).
 
 A native port of **ORBWEAVER**, a firmware for the M-VAVE FM-1, built with the
 [VIBE FM SDK](https://github.com/Vibe-FM-SDK/vibe-fm-sdk). One `.wasm` runs in the VIBE FM Playground, as the VIBE FM
